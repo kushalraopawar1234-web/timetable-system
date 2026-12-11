@@ -38,6 +38,7 @@ and is no longer used by the app.
 - [Benchmarks](#benchmarks)
 - [Deployment](#deployment)
 - [5-step demo](#5-step-demo)
+- [Problem statement](docs/PROBLEM_STATEMENT.md)
 - [Team work division](docs/TEAM_WORK_DIVISION.md)
 - [Assumptions & limitations](#assumptions--limitations)
 - [Troubleshooting](#troubleshooting)
