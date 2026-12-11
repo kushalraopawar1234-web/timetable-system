@@ -5,6 +5,23 @@ Four members: **Kushal** (integration lead), **Mithilesh**, **Manoj**, **Manjuna
 The split is by *module ownership*, not by layer alone. Each module has exactly one owner,
 so there is no overlap in files, and every member can explain and defend their part.
 
+## Simple version (for the report)
+
+| Person | Role | Covers |
+|---|---|---|
+| **Kushal** | Backend + Database + Deployment | database tables, CRUD APIs, login/roles, Excel import, hosting the live site |
+| **Mithilesh** | Algorithm (Solver) | timetable logic, hard/soft constraints, pre-validation, benchmark |
+| **Manoj** | Backend Features + Testing | timetable generation, optimizer, absence/substitution, background jobs, test cases |
+| **Manjunath** | Frontend | all screens, forms, timetable viewer, Excel/PDF export buttons, UI design |
+
+Workflow flow:
+
+```
+Data entry  →  Validation  →  Generation  →  Optimizer / Absence  →  Viewer + Export
+(Manjunath)    (Mithilesh)     (Manoj)         (Manoj)                (Manjunath)
+      └────────────── Kushal: database, APIs, auth, deployment ──────────────┘
+```
+
 ## 1. Ownership at a glance
 
 | Member | Area | Key deliverables | Owned code (approx.) |
