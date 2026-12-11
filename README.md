@@ -14,6 +14,8 @@ structured, machine-readable reasons instead of hanging or persisting an invalid
 
 Repo: <https://github.com/kushalraopawar1234-web/timetable-system>
 
+**Live prototype:** <https://timetable-studio-2jbx.onrender.com>
+
 ---
 
 ## Contents
