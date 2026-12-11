@@ -16,6 +16,11 @@ Repo: <https://github.com/kushalraopawar1234-web/timetable-system>
 
 **Live prototype:** <https://timetable-studio-2jbx.onrender.com>
 
+The live service runs on Render (Oregon) and stores data in a hosted **Supabase
+PostgreSQL 17** project (`us-west-1`), reached through the Supavisor **session pooler**
+on port 5432. The earlier Render free Postgres instance was only a bootstrap database
+and is no longer used by the app.
+
 ---
 
 ## Contents
