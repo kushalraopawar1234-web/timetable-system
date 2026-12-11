@@ -1,0 +1,50 @@
+# ---------------------------------------------------------------------------
+# Render Blueprint: one Python web service that serves the FastAPI API and the
+# pre-built React SPA. Supabase (hosted Postgres) is the only database.
+#
+# Apply with: Render Dashboard -> New -> Blueprint -> point at this repo.
+# ---------------------------------------------------------------------------
+services:
+  - type: web
+    name: timetable-studio
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install --upgrade pip &&
+      pip install -r backend/requirements.txt &&
+      cd frontend && npm ci --no-fund --no-audit && npm run build
+    startCommand: >-
+      cd backend &&
+      alembic upgrade head &&
+      uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: NODE_VERSION
+        value: 20.18.1
+      - key: ENVIRONMENT
+        value: production
+      # Never commit credentials. Paste the Supavisor transaction-mode URL
+      # (port 6543) for the app, and the session-mode URL (port 5432) for DDL.
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATION_DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_MIN
+        value: "480"
+      - key: REQUIRE_AUTH
+        value: "false" # flip to true once admin users exist
+      - key: DEMO_ADMIN_EMAIL
+        sync: false
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        value: ""
+      - key: SOLVER_TIMEOUT_S
+        value: "30"
+      - key: SOLVER_NODE_LIMIT
+        value: "200000"

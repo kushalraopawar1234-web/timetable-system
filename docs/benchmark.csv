@@ -1,0 +1,9 @@
+departments,sections,solver,variables,ok,gen_time_ms,hard_violations,soft_before,soft_after,optimize_ms,nodes,reason
+1,4,backtracking,44,True,30,0,28.34,0.69,500,45,
+1,4,ga,44,True,2139,0,7.69,0.823,500,80,
+2,8,backtracking,88,True,94,0,43.615,7.09,500,89,
+2,8,ga,88,True,5641,0,23.398,4.973,500,80,
+4,16,backtracking,176,True,327,0,99.461,33.857,500,177,
+4,16,ga,176,True,17186,0,59.823,32.319,500,80,
+4,24,backtracking,264,True,750,0,151.779,79.354,500,265,
+4,24,ga,264,True,25077,0,102.307,62.768,500,54,
