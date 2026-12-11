@@ -10,6 +10,10 @@ a comparison baseline, and an optional OR-Tools CP-SAT adapter is provided.
 Hard constraints are **never** traded for soft score. Generation returns HTTP 422 with
 structured, machine-readable reasons instead of hanging or persisting an invalid result.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/kushalraopawar1234-web/timetable-system)
+
+Repo: <https://github.com/kushalraopawar1234-web/timetable-system>
+
 ---
 
 ## Contents
