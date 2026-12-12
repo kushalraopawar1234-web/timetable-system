@@ -5,12 +5,21 @@ from typing import Any
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..errors import ApiError
-from ..models import SolverJob, Timetable
+from ..models import (
+    Room,
+    SolverJob,
+    TeachingAssignment,
+    TimeConfig,
+    Timetable,
+    TimetableEntry,
+)
 from ..schemas import (
     GenerateRequest,
     JobRead,
@@ -33,6 +42,13 @@ from ..services.timetable_ops import (
 )
 
 router = APIRouter(tags=["timetables"])
+
+
+class ManualEntryIn(BaseModel):
+    assignment_id: int
+    room_id: int
+    day: int = Field(ge=1)
+    period: int = Field(ge=1)
 
 
 def _detail(tt: Timetable, db: Session) -> TimetableDetail:
@@ -201,6 +217,70 @@ def view_timetable(
 ):
     tt = get_timetable_or_404(db, timetable_id)
     return build_view(db, tt, mode, entity_id)
+
+
+@router.post("/timetables/{timetable_id}/entries", status_code=201)
+def add_manual_entry(
+    timetable_id: int,
+    payload: ManualEntryIn,
+    db: Session = Depends(get_db),
+):
+    """Add a single manual entry into an existing timetable.
+
+    The assignment supplies subject/section/teacher; the room is chosen by the
+    caller. Database unique constraints still enforce teacher/room/section
+    clash safety, so a conflicting slot is rejected with 409.
+    """
+    get_timetable_or_404(db, timetable_id)
+
+    assignment = db.get(TeachingAssignment, payload.assignment_id)
+    if assignment is None:
+        raise ApiError("NOT_FOUND", "Teaching assignment not found.", 404)
+    room = db.get(Room, payload.room_id)
+    if room is None:
+        raise ApiError("NOT_FOUND", "Room not found.", 404)
+
+    cfg = db.get(TimeConfig, 1)
+    days = cfg.days_per_week if cfg else 5
+    periods = cfg.periods_per_day if cfg else 8
+    if not (1 <= payload.day <= days):
+        raise ApiError(
+            "INVALID_SLOT",
+            f"day must be between 1 and {days}",
+            422,
+            entities=[{"field": "day", "value": payload.day}],
+        )
+    if not (1 <= payload.period <= periods):
+        raise ApiError(
+            "INVALID_SLOT",
+            f"period must be between 1 and {periods}",
+            422,
+            entities=[{"field": "period", "value": payload.period}],
+        )
+
+    entry = TimetableEntry(
+        timetable_id=timetable_id,
+        assignment_id=assignment.id,
+        teacher_id=assignment.teacher_id,
+        section_id=assignment.section_id,
+        subject_id=assignment.subject_id,
+        room_id=room.id,
+        day=payload.day,
+        period=payload.period,
+        block_size=1,
+    )
+    db.add(entry)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise ApiError(
+            "CONFLICT",
+            "That slot is already occupied for this teacher, room or section.",
+            409,
+        ) from exc
+    db.refresh(entry)
+    return {"ok": True, "entry_id": entry.id}
 
 
 @router.get("/jobs/{job_id}", response_model=JobRead)
